@@ -5506,7 +5506,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
         try { sessionStorage.setItem(AUTH_SESSION_KEY, '1'); } catch (e) {}
         showAuthOverlay(false);
         renderRegistry();
-        if (isGASHost()) syncWithGAS();
+        if (isGASHost() || getGasUrl()) syncWithGAS();
       } else {
         errEl.classList.remove('hidden');
         inp.value = '';
@@ -5576,7 +5576,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
         showAuthOverlay(!unlocked);
         if (unlocked) {
           renderRegistry();
-          if (isGASHost()) syncWithGAS();
+          if (isGASHost() || getGasUrl()) syncWithGAS();
         }
       } catch (err) {
         console.error('Init error:', err);
