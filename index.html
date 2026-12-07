@@ -1971,11 +1971,11 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">ตามคำสั่ง/บันทึกที่</label>
-              <input id="t-order_ref_no" type="text" required placeholder="เช่น ตก 0533/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="t-order_ref_no" type="text" placeholder="เช่น ตก 0533/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">ลงวันที่คำสั่ง/บันทึก</label>
-              <input id="t-order_ref_date" type="text" required placeholder="ว/ด/พ.ศ." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="t-order_ref_date" type="text" placeholder="ว/ด/พ.ศ." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
           </div>
 
@@ -5341,6 +5341,8 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
         if (Array.isArray(json.travels)) state.travels = json.travels;
         saveState();
         renderRegistry();
+        if (typeof renderTravelList === 'function') renderTravelList();
+        if (typeof populateTravelPrintSelect === 'function') populateTravelPrintSelect();
         applyOrgLogo();
         if (!document.getElementById('view-settings').classList.contains('hidden')) renderSettingsView();
         return true;
@@ -6119,6 +6121,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
 
     async function handleSaveTravel(e) {
       e.preventDefault();
+      try {
       ensureTravelsState();
       let tid = document.getElementById('t-travel_id').value.trim();
       if (!tid) tid = 'TRV-2570-' + String(state.travels.length + 1).padStart(3, '0');
@@ -6202,25 +6205,31 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       else state.travels.unshift(record);
       saveState();
       setCachedRoutePages(tid, currentTravelRoutePages);
-      if (currentTravelRoutePages.length && currentTravelRouteMeta.dirty && getGasUrl()) {
-        showToast('กำลังอัปโหลดไฟล์ PDF เส้นทางขึ้น Google Drive ...');
-        const upRes = await postToGAS({
-          action: 'saveTravelRouteData',
-          travel_id: tid,
-          file_name: currentTravelRouteMeta.file_name || 'route.pdf',
-          pages_json: JSON.stringify(currentTravelRoutePages)
-        });
-        if (upRes && upRes.success && upRes.fileId) {
-          record.vehicle_detail.route_file_id = upRes.fileId;
-          currentTravelRouteMeta.file_id = upRes.fileId;
-          currentTravelRouteMeta.dirty = false;
-          saveState();
-        }
+      if (currentTravelRoutePages.length && currentTravelRouteMeta.dirty && (isGASHost() || getGasUrl())) {
+        try {
+          showToast('กำลังอัปโหลดไฟล์ PDF เส้นทางขึ้น Google Drive ...');
+          const upRes = await postToGAS({
+            action: 'saveTravelRouteData',
+            travel_id: tid,
+            file_name: currentTravelRouteMeta.file_name || 'route.pdf',
+            pages_json: JSON.stringify(currentTravelRoutePages)
+          });
+          if (upRes && upRes.success && upRes.fileId) {
+            record.vehicle_detail.route_file_id = upRes.fileId;
+            currentTravelRouteMeta.file_id = upRes.fileId;
+            currentTravelRouteMeta.dirty = false;
+            saveState();
+          }
+        } catch (upErr) {}
       }
       selectedTravelPrintId = tid;
       showToast('บันทึกข้อมูลไปราชการเรียบร้อยแล้ว');
-      await postToGAS({ action: 'saveTravel', data: record });
       switchView(travelAfterSave);
+      await postToGAS({ action: 'saveTravel', data: record });
+      if (travelAfterSave === 'travel-list') renderTravelList();
+      } catch (err) {
+        showToast('บันทึกข้อมูลไปราชการไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+      }
     }
 
     function populateTravelPrintSelect() {
