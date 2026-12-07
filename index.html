@@ -380,6 +380,10 @@
             <p class="text-xs text-slate-500 truncate">สรุปยอดและติดตามสถานะการจัดซื้อจัดจ้าง ประจำปีงบประมาณ 2570</p>
           </div>
         </div>
+        <button type="button" onclick="syncWithGAS()" class="px-3.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span>รีเฟรชข้อมูล</span>
+        </button>
       </div>
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1876,6 +1880,10 @@
             <p class="text-xs text-slate-500 truncate">สำนักงานสาธารณสุขอำเภอท่าสองยาง สามารถคัดลอกรายการเดิมเพื่อสร้างทริปใหม่ได้ทันที</p>
           </div>
         </div>
+        <button type="button" onclick="syncWithGAS()" class="px-3.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span>รีเฟรชข้อมูล</span>
+        </button>
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -2698,6 +2706,9 @@
       }
       if (view === 'settings') renderSettingsView();
       if (view === 'travel-list' && typeof renderTravelList === 'function') renderTravelList();
+      if ((view === 'registry' || view === 'travel-list') && (isGASHost() || getGasUrl()) && Date.now() - lastSyncTimestamp > 8000) {
+        syncWithGAS(true);
+      }
       if (view === 'travel-print' && typeof renderTravelPrint === 'function') { populateTravelPrintSelect(); renderTravelPrint(); }
     }
 
@@ -5350,21 +5361,29 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       return false;
     }
 
-    async function syncWithGAS() {
+    let lastSyncTimestamp = 0;
+    let isSyncingNow = false;
+
+    async function syncWithGAS(quiet) {
+      if (isSyncingNow) return;
+      isSyncingNow = true;
       if (isGASHost()) {
-        updateSyncBanner('กำลังดึงข้อมูลจาก Google Sheet...');
+        if (!quiet) updateSyncBanner('กำลังดึงข้อมูลจาก Google Sheet...');
         google.script.run
           .withSuccessHandler(res => {
+            isSyncingNow = false;
+            lastSyncTimestamp = Date.now();
             if (applyServerData(res)) {
               updateSyncBanner();
-        if (typeof loadSavedPrintTuning === 'function') loadSavedPrintTuning();
-              showToast('ซิงค์ข้อมูลจาก Google Sheet สำเร็จ');
-            } else {
+              if (typeof loadSavedPrintTuning === 'function') loadSavedPrintTuning();
+              if (!quiet) showToast('ซิงค์ข้อมูลจาก Google Sheet สำเร็จ');
+            } else if (!quiet) {
               updateSyncBanner('ไม่สามารถอ่านข้อมูลจาก Google Sheet ได้');
             }
           })
           .withFailureHandler(err => {
-            updateSyncBanner('เชื่อมต่อ Google Sheet ไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+            isSyncingNow = false;
+            if (!quiet) updateSyncBanner('เชื่อมต่อ Google Sheet ไม่สำเร็จ: ' + (err && err.message ? err.message : err));
           })
           .getAllData();
         return;
@@ -5372,22 +5391,37 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
 
       const url = getGasUrl();
       if (!url || !url.startsWith('https://')) {
-        showToast('กรุณากรอก Apps Script Web App URL (https://...) ก่อน');
+        isSyncingNow = false;
+        if (!quiet) showToast('กรุณากรอก Apps Script Web App URL (https://...) ก่อน');
         return;
       }
       try {
-        showToast('กำลังดึงข้อมูลจาก Google Sheet...');
-        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=init');
+        if (!quiet) showToast('กำลังดึงข้อมูลจาก Google Sheet...');
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=init&_t=' + Date.now());
         const json = await res.json();
+        lastSyncTimestamp = Date.now();
         if (applyServerData(json)) {
-          showToast('ซิงค์ข้อมูลจาก Google Sheet สำเร็จ');
-        } else {
+          updateSyncBanner();
+          if (!quiet) showToast('ซิงค์ข้อมูลจาก Google Sheet สำเร็จ');
+        } else if (!quiet) {
           showToast('ไม่สามารถอ่านข้อมูลจาก Google Sheet ได้');
         }
       } catch (err) {
-        showToast('เชื่อมต่อ Google Sheet ไม่สำเร็จ: ' + err.message);
+        if (!quiet) showToast('เชื่อมต่อ Google Sheet ไม่สำเร็จ: ' + err.message);
+      } finally {
+        isSyncingNow = false;
       }
     }
+
+    setInterval(() => {
+      try {
+        const unlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
+        if (!unlocked || document.hidden) return;
+        if ((isGASHost() || getGasUrl()) && Date.now() - lastSyncTimestamp >= 45000) {
+          syncWithGAS(true);
+        }
+      } catch (e) {}
+    }, 45000);
 
     async function postToGAS(payload) {
       if (isGASHost()) {
@@ -6943,8 +6977,8 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       showToast('ส่งออกไฟล์ Word (.doc) แบบ 8708 เรียบร้อยแล้ว');
     }
 
-    // Event delegation for Travel table & Travelers inputs
-    document.addEventListener('DOMContentLoaded', () => {
+    // Event delegation for Travel table & Travelers inputs (works even if DOMContentLoaded already fired)
+    function initTravelTableEvents() {
       applyOrgLogo();
       const tBody = document.getElementById('travel-tbody');
       if (tBody) {
@@ -7002,6 +7036,11 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
           renderTravelersTable();
         });
       }
-    });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initTravelTableEvents);
+    } else {
+      initTravelTableEvents();
+    }
   </script>
 </body></html>
