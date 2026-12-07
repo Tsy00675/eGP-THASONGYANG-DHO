@@ -6124,7 +6124,14 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       try {
       ensureTravelsState();
       let tid = document.getElementById('t-travel_id').value.trim();
-      if (!tid) tid = 'TRV-2570-' + String(state.travels.length + 1).padStart(3, '0');
+      if (!tid) {
+        let maxNum = state.travels.length;
+        state.travels.forEach(x => {
+          const m = String(x.travel_id || '').match(/(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        });
+        tid = 'TRV-2570-' + String(maxNum + 1).padStart(3, '0');
+      }
       const pd = Number(document.getElementById('t-per_diem_amt').value || 0);
       const lg = Number(document.getElementById('t-lodging_amt').value || 0);
       const vh = Number(document.getElementById('t-vehicle_amt').value || 0);
@@ -6225,7 +6232,14 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       selectedTravelPrintId = tid;
       showToast('บันทึกข้อมูลไปราชการเรียบร้อยแล้ว');
       switchView(travelAfterSave);
-      await postToGAS({ action: 'saveTravel', data: record });
+      const gasRes = await postToGAS({ action: 'saveTravel', data: record });
+      if (gasRes && gasRes.success === false) {
+        showToast('บันทึกลง Google Sheet ไม่สำเร็จ: ' + (gasRes.error || 'กรุณาตรวจสอบการ Deploy Code.gs'));
+      }
+      if (!state.travels.some(x => x.travel_id === tid)) {
+        state.travels.unshift(record);
+        saveState();
+      }
       if (travelAfterSave === 'travel-list') renderTravelList();
       } catch (err) {
         showToast('บันทึกข้อมูลไปราชการไม่สำเร็จ: ' + (err && err.message ? err.message : err));
