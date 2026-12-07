@@ -914,8 +914,8 @@
           </div>
           <div class="flex items-center gap-1.5">
             <label class="font-medium text-slate-700">ระยะบรรทัด:</label>
-            <input id="tune-line-height" type="range" min="1.15" max="1.8" step="0.05" value="1.45" oninput="applyPrintTuning()" class="w-24 accent-emerald-600">
-            <span id="tune-line-height-val" class="font-semibold text-emerald-800 w-9">1.45</span>
+            <input id="tune-line-height" type="range" min="1.15" max="1.8" step="0.05" value="1.7" oninput="applyPrintTuning()" class="w-24 accent-emerald-600">
+            <span id="tune-line-height-val" class="font-semibold text-emerald-800 w-9">1.7</span>
           </div>
           <div class="flex items-center gap-1.5">
             <label class="font-medium text-slate-700">ขอบบน/ล่าง:</label>
@@ -2333,8 +2333,8 @@
             </div>
             <div class="flex items-center gap-1.5">
               <label class="font-medium text-slate-700">ระยะบรรทัด:</label>
-              <input id="t-tune-line-height" type="range" min="1.15" max="1.8" step="0.05" value="1.42" oninput="applyTravelPrintTuning()" class="w-24 accent-emerald-600">
-              <span id="t-tune-line-height-val" class="font-semibold text-emerald-800 w-9">1.42</span>
+              <input id="t-tune-line-height" type="range" min="1.15" max="1.8" step="0.05" value="1.7" oninput="applyTravelPrintTuning()" class="w-24 accent-emerald-600">
+              <span id="t-tune-line-height-val" class="font-semibold text-emerald-800 w-9">1.7</span>
             </div>
             <div class="flex items-center gap-1.5">
               <label class="font-medium text-slate-700">ขอบบน/ล่าง:</label>
@@ -4303,7 +4303,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
 
   </script>
   <script>
-    const PRINT_TUNE_KEY = 'egp_tsy_2027_print_tune';
+    const PRINT_TUNE_KEY = 'egp_tsy_2027_print_tune_v2';
 
     function loadSavedPrintTuning() {
       try {
@@ -4318,7 +4318,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
 
     function applyPrintTuning() {
       const fs = (document.getElementById('tune-font-size') || {}).value || '11';
-      const lh = (document.getElementById('tune-line-height') || {}).value || '1.45';
+      const lh = (document.getElementById('tune-line-height') || {}).value || '1.7';
       const py = (document.getElementById('tune-pad-y') || {}).value || '13';
       try { localStorage.setItem(PRINT_TUNE_KEY, JSON.stringify({ fs, lh, py })); } catch (e) {}
       const fsVal = document.getElementById('tune-font-size-val');
@@ -4405,7 +4405,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       const lh = document.getElementById('tune-line-height');
       const py = document.getElementById('tune-pad-y');
       if (fs) fs.value = '11';
-      if (lh) lh.value = '1.45';
+      if (lh) lh.value = '1.7';
       if (py) py.value = '13';
       renderPrintForms();
       showToast('รีเซ็ตการจัดหน้าเป็นค่าเริ่มต้นแล้ว');
@@ -6385,7 +6385,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
     }
 
 
-    const TRAVEL_PRINT_TUNE_KEY = 'egp_tsy_2027_travel_print_tune';
+    const TRAVEL_PRINT_TUNE_KEY = 'egp_tsy_2027_travel_print_tune_v2';
 
     function loadSavedTravelPrintTuning() {
       try {
@@ -6400,7 +6400,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
 
     function applyTravelPrintTuning() {
       const fs = (document.getElementById('t-tune-font-size') || {}).value || '10.5';
-      const lh = (document.getElementById('t-tune-line-height') || {}).value || '1.42';
+      const lh = (document.getElementById('t-tune-line-height') || {}).value || '1.7';
       const py = (document.getElementById('t-tune-pad-y') || {}).value || '13';
       try { localStorage.setItem(TRAVEL_PRINT_TUNE_KEY, JSON.stringify({ fs, lh, py })); } catch (e) {}
       const fsVal = document.getElementById('t-tune-font-size-val');
@@ -6486,7 +6486,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       const lh = document.getElementById('t-tune-line-height');
       const py = document.getElementById('t-tune-pad-y');
       if (fs) fs.value = '10.5';
-      if (lh) lh.value = '1.42';
+      if (lh) lh.value = '1.7';
       if (py) py.value = '13';
       try { localStorage.removeItem(TRAVEL_PRINT_TUNE_KEY); } catch (e) {}
       renderTravelPrint();
