@@ -2005,7 +2005,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">ข้าพเจ้า (ผู้ขอรับเงิน)</label>
-              <input id="t-requester_name" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="t-requester_name" type="text" list="staff-names-datalist" oninput="autoFillStaffPos(this, 't-requester_pos')" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <datalist id="staff-names-datalist"></datalist>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">ตำแหน่ง</label>
@@ -2020,11 +2021,17 @@
           <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-semibold text-emerald-900">ติ๊กเลือกคณะเดินทางจากฐานข้อมูลเจ้าหน้าที่:</span>
-              <button type="button" onclick="applyCheckedStaffToTravel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
-                ดึงรายชื่อที่ติ๊กใส่ "พร้อมด้วย" + ตารางส่วนที่ 2
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="t-staff-unit-filter" onchange="filterTravelStaffPicker()" class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-xs max-w-[180px] focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">ทุกหน่วยงาน</option>
+                </select>
+                <input id="t-staff-search" type="text" oninput="filterTravelStaffPicker()" placeholder="พิมพ์ชื่อ/ตำแหน่งเพื่อค้นหา..." class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-xs w-48 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" onclick="applyCheckedStaffToTravel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">
+                  ดึงรายชื่อที่ติ๊กใส่ "พร้อมด้วย" + ตารางส่วนที่ 2
+                </button>
+              </div>
             </div>
-            <div id="travel-staff-picker" class="flex flex-wrap gap-2"></div>
+            <div id="travel-staff-picker" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-1"></div>
           </div>
 
           <div>
@@ -2260,17 +2267,17 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="text-xs font-semibold text-emerald-800">ผู้ตรวจสอบหลักฐาน (เห็นควรอนุมัติให้เบิกจ่ายได้)</div>
-              <input id="t-checker_name" type="text" placeholder="ชื่อ-สกุล" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              <input id="t-checker_name" type="text" list="staff-names-datalist" oninput="autoFillStaffPos(this, 't-checker_pos')" placeholder="ชื่อ-สกุล (เว้นว่างได้)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
               <input id="t-checker_pos" type="text" placeholder="ตำแหน่ง" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="text-xs font-semibold text-emerald-800">ผู้อนุมัติ (อนุมัติให้จ่ายได้)</div>
-              <input id="t-approver_name" type="text" placeholder="ชื่อ-สกุล" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              <input id="t-approver_name" type="text" list="staff-names-datalist" oninput="autoFillStaffPos(this, 't-approver_pos')" placeholder="ชื่อ-สกุล (เว้นว่างได้)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
               <input id="t-approver_pos" type="text" placeholder="ตำแหน่ง" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
             </div>
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="text-xs font-semibold text-emerald-800">ผู้จ่ายเงิน (หน้า 2 และส่วนที่ 2)</div>
-              <input id="t-payer_name" type="text" placeholder="ชื่อ-สกุล" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+              <input id="t-payer_name" type="text" list="staff-names-datalist" oninput="autoFillStaffPos(this, 't-payer_pos')" placeholder="ชื่อ-สกุล (เว้นว่างได้)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
               <input id="t-payer_pos" type="text" placeholder="ตำแหน่ง" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
             </div>
           </div>
@@ -2628,7 +2635,7 @@
       } catch (e) {}
     }
 
-    const DEFAULT_GAS_WEBAPP_URL = '';
+    const DEFAULT_GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycby7KpF1y1nESBGolGh3jID0uhPvd0yyzQJcyubV1ZEJbvuWoOjEgD11hYbi625ekpntQA/exec';
 
     function getGasUrl() {
       try {
@@ -5008,28 +5015,21 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
     }
 
     const STAFF_LOCAL_KEY = 'egp_tsy_staff_directory';
-    const DEFAULT_STAFF_DIRECTORY = [
-      { name: 'นายอลงกต ไพรวิไลวรรณ', pos: 'นักวิชาการสาธารณสุขปฏิบัติการ', unit: 'สสอ.ท่าสองยาง' },
-      { name: 'นายบดิน ใจแก้วทิ', pos: 'เจ้าหน้าที่พัสดุ', unit: 'สสอ.ท่าสองยาง' },
-      { name: 'นางมยุรี คีรีพิทักษ์', pos: 'เจ้าพนักงานสาธารณสุขปฏิบัติงาน', unit: 'สสอ.ท่าสองยาง' },
-      { name: 'นายธวัชชัย สำเริญรัมย์', pos: 'หัวหน้าเจ้าหน้าที่', unit: 'สสอ.ท่าสองยาง' },
-      { name: 'นางทรงพร จุนมุสิ', pos: 'นักวิชาการเงินและบัญชี', unit: 'รพ.ท่าสองยาง' },
-      { name: 'นายพีรยุทธ บุญปาล', pos: 'สาธารณสุขอำเภอท่าสองยาง', unit: 'สสอ.ท่าสองยาง' }
-    ];
+    const DEFAULT_STAFF_DIRECTORY = [{"name": "นายพีรยุทธ บุญปาล", "pos": "นักวิชาการสาธารณสุขชำนาญการ", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายธวัชชัย สำเริญรัมย์", "pos": "เจ้าพนักงานสาธารณสุขอาวุโส", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางมยุรี คีรีพิทักษ์", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายบดิน ใจแก้วทิ", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "สสอ.ท่าสองยาง"}, {"name": "นางสาวพรพิมล มูลเขียว", "pos": "นักวิชาการสาธารณสุขปฏิบัติการ", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายอลงกต ไพรวิไลวรรณ", "pos": "นักวิชาการสาธารณสุขปฏิบัติการ", "unit": "สสอ.ท่าสองยาง"}, {"name": "นางสาวส่องแส่ง ครุฑหุ่น", "pos": "เจ้าพนักงานธุรการ", "unit": "สสอ.ท่าสองยาง"}, {"name": "นางสาวอภิรดี วงษ์เพ็ญ", "pos": "นักวิชาการสาธารณสุขชำนาญการ", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายจิรัฏฐ์ วงศทาฝั้น", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายเบียะอ่อ -", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายชะโมโม", "pos": "นักวิชาการพัสดุ", "unit": "สสอ.ท่าสองยาง"}, {"name": "นางสาวชญานิษฐ์ ดีศรีเพ็ญ", "pos": "นักวิชาการสาธารณสุข", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายวีรศักดิ์ กอและ", "pos": "นักวิชาการสาธารณสุขปฏิบัติการ", "unit": "สสอ.ท่าสองยาง"}, {"name": "นางสาวมะเท ยกย่องประชาไพร", "pos": "แม่บ้าน", "unit": "สสอ.ท่าสองยาง"}, {"name": "นายบรรลือ รัตนเลิศปัญญา", "pos": "พนักงานมาลาเรีย", "unit": "สสอ.ท่าสองยาง"}, {"name": "นางวันวิสา บุญมา", "pos": "พยาบาลวิชาชีพชำนาญการ", "unit": "รพ.สต.บ้านแม่ออกผารู"}, {"name": "นายมานะ เวียงวนาธรรม", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านแม่ออกผารู"}, {"name": "นางอรุณี มูลดี", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านแม่ออกผารู"}, {"name": "นางสาววาพอ ก๋องปู่", "pos": "พนักงานทำความสะอาด", "unit": "รพ.สต.บ้านแม่ออกผารู"}, {"name": "นางสาวเจพอ ชาญชัยศุภสกุล", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.บ้านแม่ออกผารู"}, {"name": "นายอดินันท์ อาจผักปัง", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.บ้านแม่ออกผารู"}, {"name": "นางสาวเบญจวรรณ อลินตา", "pos": "แพทย์แผนไทย", "unit": "รพ.สต.บ้านแม่ออกผารู"}, {"name": "นางสาวภณิดา อ่วมสถิตย์", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.แม่หละ"}, {"name": "นางชลนภา โชยรัมย์", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.แม่หละ"}, {"name": "นางสาวเปรมทิพย์ มโนมั่นธรรม", "pos": "พยาบาลวิชาชีพ", "unit": "รพ.สต.แม่หละ"}, {"name": "นางสาวธิดา อาชาประดิษฐ์", "pos": "นวก.ทันตสาธารณสุขปฏิบัติการ", "unit": "รพ.สต.แม่หละ"}, {"name": "นางสาวนรมน พรานตะกุยหนุ", "pos": "แพทย์แผนไทย", "unit": "รพ.สต.แม่หละ"}, {"name": "นายเอกชัย มนต์รัตนมณี", "pos": "ผู้ช่วยทันตสาธารณสุข", "unit": "รพ.สต.แม่หละ"}, {"name": "นายอนุชิต ไพธิ์ปาน", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.แม่หละ"}, {"name": "นางสาวมะกะโต -", "pos": "แม่บ้าน", "unit": "รพ.สต.แม่หละ"}, {"name": "นายบรรจง -", "pos": "พนักงานบริการ", "unit": "รพ.สต.แม่หละ"}, {"name": "นายจิรศักดิ์ มรกตคีรีรัตน์", "pos": "ผอ/เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นายกฤษฎา สถานกอง", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางสาวอรณัชชา องค์การ", "pos": "นักวิชาการสาธารณสุขปฏิบัติการ", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางสาวนภาพร บุญมา", "pos": "พยาบาลวิชาชีพชำนาญการ", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางสาวพัชรี ประชารังสรรค์", "pos": "จพ.ทันตสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางสาวบุญรัตน์ ชัยโรจน์ปัญญา", "pos": "แพทย์แผนไทย", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นายอนุชัย คีรีสุรวงศกร", "pos": "ผู้ช่วยทันตสาธารณสุข", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางสาวยุตนา เผชิญอาชา", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางสาวกัลยา ก้อนแหวน", "pos": "แม่บ้าน", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นายทินกฤต กุลมาลาคีรี", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.บ้านห้วยนกกก"}, {"name": "นางสาววรนุช สันติถนอมวงษ์", "pos": "ผอ/เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นายเอกชัย รัชนีบุญมากุล", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นางสาวนิภา เวียงวธัญญู", "pos": "พยาบาลวิชาชีพปฎิบัติการ", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นายปฎิภาณ บวรธรรมนิมิตร", "pos": "พยาบาลวิชีพ", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นางสาวชนาภา พันธ์ศักดิ์พนา", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นางสาวธันยพร พลีชีพเพื่อเผ่า", "pos": "แม่บ้าน", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นายปัญญา กาวรรณ", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นางสาวศรีพร พนาธัญญกิจ", "pos": "จพ.แพทย์แผนไทย", "unit": "รพ.สต.บ้านเรกะติ"}, {"name": "นางสุชาดา คีรีภัทรผล", "pos": "ผอ/เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นางสาวอำพร พนาผดุงธรรม", "pos": "พยาบาลวิชาชีพปฎิบัติการ", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นายเกษม ตระกูลเชียงแก้ว", "pos": "จพ.ทันตสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นายอภิวัน ไพรวิโรจน์", "pos": "พยาบาลวิชาชีพ", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นางสาวสุวิลัย ฟ้ากาซะลอง", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นายพิเชษฐ์ มณีจินตนา", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นายสิงห์ ฟ้ากาชะลอง", "pos": "ผช.ทันตสาธารณสุข", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นางสาวธนภรณ์ บุญชู", "pos": "นวก.สธ./แพทย์แผนไทย", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นางสาวเพียงวิลัย นาคพลกรัง", "pos": "นักวิชาการสาธารณสุข", "unit": "รพ.สต.บ้านหนองบัว"}, {"name": "นางอรพรรณ นามดีศรีสุข", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.แม่สอง"}, {"name": "นางอำนวยพร บวรธรรมนิมิต", "pos": "พยาบาลวิชาชีพชำนาญการ", "unit": "รพ.สต.แม่สอง"}, {"name": "นางสาวดาวรุ่ง พนธาราคีรี", "pos": "จพ.สธ (อายุรเวท)", "unit": "รพ.สต.แม่สอง"}, {"name": "นางเยาวเรศ มนต์มิตรา", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "รพ.สต.แม่สอง"}, {"name": "นายพิชัย ประเสริฐคีรี", "pos": "พนักงานสุขภาพชุมชน", "unit": "รพ.สต.แม่สอง"}, {"name": "นายอภิสิทธิ์ คีรีเชวง", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "รพ.สต.แม่สอง"}, {"name": "นางสาวสร้อยทอง วนาจตุรงค์", "pos": "พยาบาลวิชาชีพ", "unit": "รพ.สต.แม่สอง"}, {"name": "นางสาวเสน่ห์ ฉัตรช่อ", "pos": "ผช.ทันตสาธารณสุข", "unit": "รพ.สต.แม่สอง"}, {"name": "นางสาวธันยา ชโยก้องสกุล", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.แม่สอง"}, {"name": "นายนพดล พลอยนที", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.แม่สอง"}, {"name": "นางสาวสุกัญญา ไพรแสนเขต", "pos": "แม่บ้าน", "unit": "รพ.สต.แม่สอง"}, {"name": "นายนิคม คีรีพิเชษฐ", "pos": "รก ผอ/เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นางสาวศิริพรรณ สิริสันติวงศ์", "pos": "พยาบาลวิชาชีพปฎิบัติการ", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นายสมชัย วจีสุคนธ์วนา", "pos": "พยาบาลวิชาชีพ", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นางสาวมยุรา ชาญถมดิน", "pos": "จพ.ทันตสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นายเฉลิมชัย พนธาราคีรี", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นายพรชัย พนวาสากุล", "pos": "ผช.ทันตสาธารณสุข", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นางสาวคีรติ คีรีทองเทศ", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นางมาณี เอกกำแหง", "pos": "แม่บ้าน", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นางสาวนิศาชล โอภาสอำนวย", "pos": "แพทย์แผนไทย", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นางสาวเจนนินนท์ เวียงวีระชัย", "pos": "นักสาธารณสุข", "unit": "รพ.สต.บ้านแม่ระเมิง"}, {"name": "นายโกสินทร์ ยอดแสน", "pos": "ผอ/นักวิชาการสาธารณสุขชำนาญการ", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นายชูเกียรติ ปิจิตร", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นายอนุพงษ์ มะโนวงศ์", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นางสาวอริสา ปัญญา", "pos": "พว.ปฎิบัติการ", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นายภูมิพัพัฒน์ รุ่งวารีรักษ์", "pos": "พว.ปฎิบัติการ", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นางสาวธันว์วดี วิจิตรฉัตรชัย", "pos": "นักวิชาการสาธารณสุขปฏิบัติการ", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นางสาวเสาวณี มงคลศักดิ์ไพรศาล", "pos": "นักวิชาการสาธารณสุข (ทันตฯ)", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นางสาวยลธิตา แก้วกุลฑล", "pos": "นักวิชาการสาธารณสุข (แผนไทย)", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นายธีรพงษ์ พันธ์ศักดิ์พนา", "pos": "ผู้ช่วยทันตสาธารณสุข", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นางสาวฐิตารีย์ สุริยะวงศ์", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นางสาวธิติสุดา วนานิเวศ", "pos": "แม่บ้าน", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นายชยานันท์ เสือสุจริต", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.ท่าสองยาง"}, {"name": "นายโชคชัย ฤดีมรดก", "pos": "รก ผอ./นักวิชาการสาธารณสุขปฏิบัติการ", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นางสาวพัชรี ขุนคีรีจำรัส", "pos": "นักวิชาการสาธารณสุขปฏิบัติการ", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นางสาวพรสวรรค์ เจตนาดีจึงจำเริญ", "pos": "พยาบาลวิชาชีพปฏิบัติการ", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นางสาวศศิธร สิงห์อนุสรณ์", "pos": "นวก/พยาบาลวิชาชีพ", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นางสาวนงคราญ อาญาล้ำเลิศ", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นายสมนึก ชไลพรวาณิช", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นางดรุณี คีรีไพสิฐ", "pos": "พนักงานทำความสะอาด", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นางสาวขนิษฐา ชัยยโคจร", "pos": "จพ.แพทย์แผนไทย", "unit": "รพ.สต.บ้านแม่เหว่ย"}, {"name": "นางสาวนงคราญ ประจักษ์พนา", "pos": "ผอ/เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นายสุมน เสือบัญชา", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นางสาวปานชนก สุดก้องไพร", "pos": "พยาบาลวิชาชีพปฎิบัติการ", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นางสาวพนิดา ปัญญาภิบาล", "pos": "พยาบาลวิชาชีพปฎิบัติการ", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นางสาวดอกฝ้าย วนารัตนชัย", "pos": "นักวิชาการสาธารณสุขปฏิบัติการ(ทันต)", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นายอุทัย แสงจันทร์อำไพ", "pos": "ผช.ทันต", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นางยุพิน สุดก้องไพร", "pos": "แม่บ้าน", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นายอาณัติ เครืออยู่", "pos": "พนักงานรักษาความปลอดภัย", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นางสาวนิภาพร ไพรพัลลภ", "pos": "จพ.แพทย์แผนไทย", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นางสาวรัตนา คีรีพิเชษฐ", "pos": "นักวิชาการสาธารณสุข", "unit": "รพ.สต.แม่วะหลวง"}, {"name": "นายพิชัย วจีวงษ์", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "รพ.สต.เซหนะเดอลู่"}, {"name": "นายสุรพล ทรัพย์ประมาณ", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "รพ.สต.เซหนะเดอลู่"}, {"name": "นายปรัชญา เวียงวนาวรรณ", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "รพ.สต.เซหนะเดอลู่"}, {"name": "นายบรรยวัสถ์ วันแก้ว", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นายพรเทพ กุลมาลาคีรี", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นายสัจธรรม วังมานพ", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นางสาวชลนิชา วิทยาอาวุธ", "pos": "พยาบาลวิชาชีพ", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นางสาวอภัษพร เกรียงไกรลาภ", "pos": "พยาบาลวิชาชีพ", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นางสาวเสาวลักษณ์ ครองกาดแก้ว", "pos": "พนักงานบันทึกข้อมูล", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นางสาวนันทนา ศุภสิริบัณฑิตย์", "pos": "พนักงานทำความสะอาด", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นายลิขิต จาริกคีรี", "pos": "พนักงานทำรักษาความปลอดภัย", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นางสาวเฟื่องฟ้า ภิรมย์สุจริต", "pos": "จพ.แพทย์แผนไทย", "unit": "รพ.สต.บ้านกาหม่าผาโด้"}, {"name": "นายณัฐกรานต์ บุญชู", "pos": "ผอ./นักวิชาการสาธารณสุขชำนาญการ", "unit": "รพ.สต.บ้านแม่นิล"}, {"name": "นางสาวกนกวรรณ มีคล้าย", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านแม่นิล"}, {"name": "นางสาวเนาวนิตย์ เสือลออ", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านแม่นิล"}, {"name": "นางสาวสุวรรณี กมลกุลเกษม", "pos": "นักวิชาการสาธารณสุข", "unit": "รพ.สต.บ้านแม่นิล"}, {"name": "นางสาวธิรา วังอาชา", "pos": "นักวิชาการสาธารณสุข/พยาบาลวิชาชีพ", "unit": "รพ.สต.บ้านแม่นิล"}, {"name": "นายสมชัย สัจจะศักดิ์ศิริ", "pos": "ผอ/เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านตะโบ๊ะปู่"}, {"name": "นางสาวจินดา ลำธารแสนสม", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "รพ.สต.บ้านตะโบ๊ะปู่"}, {"name": "นายอนุรักษ์ สืบสายรักกุล", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "รพ.สต.บ้านตะโบ๊ะปู่"}, {"name": "นายพัชรพล แก้วลืมไพร", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "รพ.สต.บ้านตะโบ๊ะปู่"}, {"name": "นางสาวจันทรา สืบชัยวงศ์วิเศษ", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "รพ.สต.บ้านตะโบ๊ะปู่"}, {"name": "นายประวิทย์ วังทองเหลือง", "pos": "พยาบาลวิชาชีพ", "unit": "รพ.สต.บ้านตะโบ๊ะปู่"}, {"name": "นายอุทัย คงเกียรติคีรี", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "สสช.บ้านทีจือหล่อคี"}, {"name": "นางสาวอรสา ลาภทวีพนากุล", "pos": "นักวิชาการสาธารณสุข", "unit": "สสช.บ้านทีจือหล่อคี"}, {"name": "นายนพพร พรานพิชิตไพร", "pos": "พนักงานสุขภาพชุมชน", "unit": "สสช.บ้านมอทีทะ"}, {"name": "นางสาวดารณี เสือแสนสิบ", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "สสช.บ้านมอทีทะ"}, {"name": "นางสาวนันทิยา พนาผดุงธรรม", "pos": "เจ้าพนักงานสาธารณสุขปชำนาญงาน", "unit": "สสช.บ้านแม่สองน้อย"}, {"name": "นายศิริชัย พิริชัยกุล", "pos": "เจ้าพนักงานสาธารณสุขปชำนาญงาน", "unit": "สสช.บ้านแม่สองน้อย"}, {"name": "นางสาวเกศแก้ว วนาคุ้มครอง", "pos": "นักวิชาการสาธารณสุข", "unit": "สสช.บ้านเคลอะเดคี"}, {"name": "นางสาวจิราพร วนารัตน์มงคล", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "สสช.บ้านเคลอะเดคี"}, {"name": "นางสาวมีนา เจริญบุนทรัพย์", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สสช.บ้านตะพิเดอ"}, {"name": "นางสาวชุติมน พนาชลาธาร", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "สสช.บ้านตะพิเดอ"}, {"name": "นางสาวจริยา พนาพิหค", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "สสช.บ้านทีคุคี"}, {"name": "นายดิกุล รุจิวดีพนา", "pos": "พนักงานสุขภาพชุมชน", "unit": "สสช.บ้านทีคุคี"}, {"name": "นางสาวกนิษฐา ยกย่องประชาไพร", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สสช.บ้านทีโบ๊ะคี"}, {"name": "นางสาวณิชชาพัณณ์ รักงดงาม", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สสช.บ้านทีโบ๊ะคี"}, {"name": "นายนาท คีรีช่ำชอง", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "สสช.บ้านวะโดโกร"}, {"name": "นางสาวพวงทอง พนาวิหค", "pos": "นักวิชาการสาธารณสุข", "unit": "สสช.บ้านวะโดโกร"}, {"name": "นายไพสิฐ ผาสุขอมร", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "สสช.บ้านเกร้คี"}, {"name": "นางสาวโชติมา ภาวนากมล", "pos": "พนักงานสุขภาพชุมชน", "unit": "สสช.บ้านเกร้คี"}, {"name": "นายสุพรรณ ศักดิ์ศรีจินดา", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "สสช.บ้านซอแขระกา"}, {"name": "นางสาวสุวดี น้ำรินชื่นจิตใจ", "pos": "นักวิชาการสาธารณสุข", "unit": "สสช.บ้านซอแขระกา"}, {"name": "นางธันย์ชนก แฮดสมสิน", "pos": "เจ้าพนักงานสาธารณสุขปฎิบัติงาน", "unit": "สสช.บ้านแม่สะเปา"}, {"name": "นายสะโพ สุดก้องไพร", "pos": "พนักงานสุขภาพชุมชน", "unit": "สสช.บ้านแม่สะเปา"}, {"name": "นายคนึง คีรีพูนผล", "pos": "นักวิชาการสาธารณสุข", "unit": "สสช.บ้านจ่อคี"}, {"name": "นางสาวศรัณยา นัยอาชากุล", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สสช.บ้านจ่อคี"}, {"name": "นางสาวรวิวรรณ มาลาคีรีกุล", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านเชียงแก้ว"}, {"name": "นางสาวกัญญา ไพรวิโรจน์", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "จุดบริการบ้านเชียงแก้ว"}, {"name": "นางสาวอัจจนา มานะศึกษา", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "สุขศาลาบ้านพอบือละปู่"}, {"name": "นางสาวศิริพร โชติพนาวัฒน์", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "สุขศาลาบ้านพอบือละปู่"}, {"name": "นางสาวอรนิชา ขจรเดชวัฒนกุล", "pos": "พยาบาลวิชาชีพ", "unit": "สุขศาลาบ้านพอบือละปู่"}, {"name": "นายอาวรณ์ อุทัยใจผ่องแผ้ว", "pos": "เจ้าพนักงานสาธารณสุขชำนาญงาน", "unit": "จุดบริการบ้านตะกุยนุ"}, {"name": "นส.สายใจ รำลึกบ้านเกิด", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านตะกุยนุ"}, {"name": "นายสุพล ประวัติวงศ์วารี", "pos": "นักวิชาการสาธารณสุข", "unit": "จุดบริการบ้านดอกไม้สด"}, {"name": "นางสาวปภัสรา แดนอาศรม", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านดอกไม้สด"}, {"name": "นายวีรกิจ คีรีไพบูลย์", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "จุดบริการบ้านบลาเด"}, {"name": "นางสาวโท๊ะแหล่วา", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านบลาเด"}, {"name": "นางสาวพรนภา วนาคุ้มครอง", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านต่อปล้าคี"}, {"name": "นางสาววารุณี บงกชกุนที", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "จุดบริการบ้านต่อปล้าคี"}, {"name": "นางสาวพิชชากานต์ วรรณสารคีรี", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สุขศาลาบ้านกอแปทะ"}, {"name": "นางสาวณีราภา เพชรประจิม", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "จุดบริการบ้านทีสะหน่อ"}, {"name": "นางสาวมาริสา เพชรประจิม", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านทีสะหน่อ"}, {"name": "นางสาวสู้พอ คัมภีร์ตะวัน", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สุขศาลาบ้านแม่ตะปู"}, {"name": "นางสาวกานดา ธนากุลค้าไกล", "pos": "นักวิชาการสาธารณสุข", "unit": "จุดบริการบ้านเคาะทีโค๊ะ"}, {"name": "นายรุ่งโรจน์ ธนทรัพย์วารี", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "จุดบริการบ้านอีวิโจ"}, {"name": "นางสาวฉันทพิชญา ปภาเลิศ", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "จุดบริการบ้านอีวิโจ"}, {"name": "นายศราวุธ วนาสนสกุล", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สุขศาลาแม่ลอทะ"}, {"name": "นางสาวพิกุลทอง พิมลศรทอง", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "สุขศาลาแม่ลอทะ"}, {"name": "นายชาตรี ไพรอุดมเพชร", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านแม่เหว่ยทะ"}, {"name": "นางสาวกมลพร วนาสนสกุล", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านแม่เหว่ยทะ"}, {"name": "นายสมบัติ เวียงป่าสัก", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "สุขศาลาบ้านแม่อมยะ"}, {"name": "นางปณยา วงศ์จันหอม", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "สุขศาลาบ้านแม่อมยะ"}, {"name": "นางสาวพรวิมล หระทุ", "pos": "เจ้าพนักงานสาธารณสุข", "unit": "จุดบริการบ้านแม่ละนา"}, {"name": "นางสาวณัฐพิมล ไพรพุฒิพงษ์", "pos": "ผู้ช่วยเจ้าหน้าที่สาธารณสุข", "unit": "จุดบริการบ้านแม่ละนา"}];
 
     function getStaffDirectory() {
       const s = (state.settings || []).find(x => x.key === 'staff_directory');
       if (s && s.value) {
         try {
           const arr = JSON.parse(s.value);
-          if (Array.isArray(arr) && arr.length) return arr;
+          if (Array.isArray(arr) && arr.length > 10) return arr;
         } catch (e) {}
       }
       try {
         const raw = localStorage.getItem(STAFF_LOCAL_KEY);
         if (raw) {
           const arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length) return arr;
+          if (Array.isArray(arr) && arr.length > 10) return arr;
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STAFF_DIRECTORY));
@@ -5117,6 +5117,37 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       saveStaffDirectory(list);
     }
 
+
+    function refreshStaffDatalist() {
+      const dl = document.getElementById('staff-names-datalist');
+      if (!dl) return;
+      const list = getStaffDirectory();
+      dl.innerHTML = list.map(st => '<option value="' + escapeHtml(st.name) + '">' + escapeHtml(st.pos || '') + '</option>').join('');
+    }
+
+    function autoFillStaffPos(nameInput, posId) {
+      if (!nameInput) return;
+      const val = String(nameInput.value || '').trim();
+      if (!val) return;
+      const match = getStaffDirectory().find(st => String(st.name || '').trim() === val);
+      if (match && match.pos) {
+        const posEl = document.getElementById(posId);
+        if (posEl) posEl.value = match.pos;
+      }
+    }
+
+    function filterTravelStaffPicker() {
+      const q = ((document.getElementById('t-staff-search') || {}).value || '').toLowerCase().trim();
+      const unitVal = ((document.getElementById('t-staff-unit-filter') || {}).value || '').trim();
+      const labels = document.querySelectorAll('#travel-staff-picker label[data-staff-search]');
+      labels.forEach(lbl => {
+        const hay = (lbl.getAttribute('data-staff-search') || '').toLowerCase();
+        const u = (lbl.getAttribute('data-staff-unit') || '').trim();
+        const hide = Boolean((q && hay.indexOf(q) === -1) || (unitVal && u !== unitVal));
+        lbl.classList.toggle('hidden', hide);
+      });
+    }
+
     function renderTravelStaffPicker() {
       const box = document.getElementById('travel-staff-picker');
       if (!box) return;
@@ -5125,12 +5156,23 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       const existingNames = new Set((currentTravelers || []).map(x => String(x.name || '').trim()));
       box.innerHTML = list.map((st, idx) => {
         const checked = existingNames.has(st.name) || compTxt.indexOf(st.name) !== -1;
-        return '<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-xs cursor-pointer hover:bg-emerald-50 select-none">' +
+        const hay = escapeHtml((st.name || '') + ' ' + (st.pos || '') + ' ' + (st.unit || ''));
+        return '<label data-staff-search="' + hay + '" data-staff-unit="' + escapeHtml(st.unit || '') + '" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-xs cursor-pointer hover:bg-emerald-50 select-none">' +
           '<input type="checkbox" class="t-staff-chk rounded text-emerald-600" data-staff-idx="' + idx + '"' + (checked ? ' checked' : '') + ' />' +
           '<span class="font-medium text-slate-800">' + escapeHtml(st.name) + '</span>' +
           '<span class="text-[11px] text-slate-500">(' + escapeHtml(st.pos) + ')</span>' +
         '</label>';
       }).join('');
+      const uSel = document.getElementById('t-staff-unit-filter');
+      if (uSel) {
+        const curU = uSel.value;
+        const units = Array.from(new Set(list.map(x => String(x.unit || '').trim()).filter(Boolean)));
+        uSel.innerHTML = '<option value="">ทุกหน่วยงาน (' + list.length + ' คน)</option>' +
+          units.map(u => '<option value="' + escapeHtml(u) + '">' + escapeHtml(u) + '</option>').join('');
+        if (curU && units.includes(curU)) uSel.value = curU;
+      }
+      refreshStaffDatalist();
+      filterTravelStaffPicker();
     }
 
     function applyCheckedStaffToTravel() {
@@ -5528,6 +5570,9 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
               .withFailureHandler(() => resolve(code === getLocalPasscode()))
               .verifyPasscode(code);
           });
+        } else if (getGasUrl()) {
+          const vRes = await postToGAS({ action: 'verifyPasscode', passcode: code });
+          ok = (vRes && typeof vRes.success === 'boolean') ? vRes.success : (code === getLocalPasscode());
         } else {
           ok = (code === getLocalPasscode());
         }
@@ -5992,12 +6037,12 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
         }
         el.value = val;
       });
-      if (!document.getElementById('t-checker_name').value) document.getElementById('t-checker_name').value = getSetting('head_officer').value || 'นายธวัชชัย สำเริญรัมย์';
-      if (!document.getElementById('t-checker_pos').value) document.getElementById('t-checker_pos').value = 'หัวหน้าเจ้าหน้าที่';
-      if (!document.getElementById('t-approver_name').value) document.getElementById('t-approver_name').value = getSetting('approver').value || 'นายพีรยุทธ บุญปาล';
-      if (!document.getElementById('t-approver_pos').value) document.getElementById('t-approver_pos').value = getSetting('approver').extra || 'สาธารณสุขอำเภอท่าสองยาง';
-      if (!document.getElementById('t-payer_name').value) document.getElementById('t-payer_name').value = getSetting('finance_officer').value || 'นางทรงพร จุนมุสิ';
-      if (!document.getElementById('t-payer_pos').value) document.getElementById('t-payer_pos').value = getSetting('finance_officer').extra || 'นักวิชาการเงินและบัญชี';
+      if (t.checker_name === undefined) document.getElementById('t-checker_name').value = getSetting('head_officer').value || 'นายธวัชชัย สำเริญรัมย์';
+      if (t.checker_pos === undefined) document.getElementById('t-checker_pos').value = 'หัวหน้าเจ้าหน้าที่';
+      if (t.approver_name === undefined) document.getElementById('t-approver_name').value = getSetting('approver').value || 'นายพีรยุทธ บุญปาล';
+      if (t.approver_pos === undefined) document.getElementById('t-approver_pos').value = getSetting('approver').extra || 'สาธารณสุขอำเภอท่าสองยาง';
+      if (t.payer_name === undefined) document.getElementById('t-payer_name').value = getSetting('finance_officer').value || 'นางทรงพร จุนมุสิ';
+      if (t.payer_pos === undefined) document.getElementById('t-payer_pos').value = getSetting('finance_officer').extra || 'นักวิชาการเงินและบัญชี';
       try {
         currentTravelers = Array.isArray(t.travelers) ? JSON.parse(JSON.stringify(t.travelers)) : JSON.parse(t.travelers_json || '[]');
       } catch (e) { currentTravelers = []; }
@@ -6109,7 +6154,7 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       if (!tbody) return;
       tbody.innerHTML = currentTravelers.map((tr, idx) =>
         '<tr>' +
-          '<td class="px-1.5 py-1"><input type="text" value="' + escapeHtml(tr.name) + '" data-tr-idx="' + idx + '" data-tr-field="name" class="w-full px-2 py-1 rounded border border-slate-300 text-xs" /></td>' +
+          '<td class="px-1.5 py-1"><input type="text" list="staff-names-datalist" value="' + escapeHtml(tr.name) + '" data-tr-idx="' + idx + '" data-tr-field="name" class="w-full px-2 py-1 rounded border border-slate-300 text-xs" /></td>' +
           '<td class="px-1.5 py-1"><input type="text" value="' + escapeHtml(tr.pos) + '" data-tr-idx="' + idx + '" data-tr-field="pos" class="w-full px-2 py-1 rounded border border-slate-300 text-xs" /></td>' +
           '<td class="px-1.5 py-1"><input type="number" step="any" min="0" value="' + Number(tr.per_diem || 0) + '" data-tr-idx="' + idx + '" data-tr-field="per_diem" class="w-full px-2 py-1 rounded border border-slate-300 text-xs text-right" /></td>' +
           '<td class="px-1.5 py-1"><input type="number" step="any" min="0" value="' + Number(tr.lodging || 0) + '" data-tr-idx="' + idx + '" data-tr-field="lodging" class="w-full px-2 py-1 rounded border border-slate-300 text-xs text-right" /></td>' +
@@ -6231,12 +6276,12 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
         total_amount_text: thaiBahtText(total),
         doc_attach_count: Number(document.getElementById('t-doc_attach_count').value || 1),
         note: document.getElementById('t-note').value.trim(),
-        checker_name: (document.getElementById('t-checker_name') || {}).value ? document.getElementById('t-checker_name').value.trim() : (getSetting('head_officer').value || 'นายธวัชชัย สำเริญรัมย์'),
-        checker_pos: (document.getElementById('t-checker_pos') || {}).value ? document.getElementById('t-checker_pos').value.trim() : 'หัวหน้าเจ้าหน้าที่',
-        approver_name: (document.getElementById('t-approver_name') || {}).value ? document.getElementById('t-approver_name').value.trim() : (getSetting('approver').value || 'นายพีรยุทธ บุญปาล'),
-        approver_pos: (document.getElementById('t-approver_pos') || {}).value ? document.getElementById('t-approver_pos').value.trim() : (getSetting('approver').extra || 'สาธารณสุขอำเภอท่าสองยาง'),
-        payer_name: (document.getElementById('t-payer_name') || {}).value ? document.getElementById('t-payer_name').value.trim() : (getSetting('finance_officer').value || 'นางทรงพร จุนมุสิ'),
-        payer_pos: (document.getElementById('t-payer_pos') || {}).value ? document.getElementById('t-payer_pos').value.trim() : (getSetting('finance_officer').extra || 'นักวิชาการเงินและบัญชี'),
+        checker_name: (document.getElementById('t-checker_name') ? document.getElementById('t-checker_name').value.trim() : ''),
+        checker_pos: (document.getElementById('t-checker_pos') ? document.getElementById('t-checker_pos').value.trim() : ''),
+        approver_name: (document.getElementById('t-approver_name') ? document.getElementById('t-approver_name').value.trim() : ''),
+        approver_pos: (document.getElementById('t-approver_pos') ? document.getElementById('t-approver_pos').value.trim() : ''),
+        payer_name: (document.getElementById('t-payer_name') ? document.getElementById('t-payer_name').value.trim() : ''),
+        payer_pos: (document.getElementById('t-payer_pos') ? document.getElementById('t-payer_pos').value.trim() : ''),
         status: 'บันทึกแล้ว',
         travelers: currentTravelers
       };
@@ -6303,13 +6348,17 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
     }
 
     function travelSigHtml(prefix, name, role) {
+      const cleanName = String(name || '').trim();
+      const nameLine = cleanName
+        ? '(' + cleanName + ')'
+        : '(<span class="dotted-line" style="min-width:140px;display:inline-block;"></span>)';
       return '<div style="width:100%;">' +
         '<div style="display:flex;align-items:baseline;gap:4px;white-space:nowrap;">' +
           '<span>' + prefix + '</span>' +
           '<span class="sarabun-dots" style="flex:1;min-width:130px;"></span>' +
           (role ? '<span>' + role + '</span>' : '') +
         '</div>' +
-        '<div style="text-align:center;margin-top:1px;white-space:nowrap;">(' + name + ')</div>' +
+        '<div style="text-align:center;margin-top:1px;white-space:nowrap;">' + nameLine + '</div>' +
       '</div>';
     }
 
@@ -6463,12 +6512,12 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
       const retDmy = splitThaiDMY(t.return_date);
       const total = Number(t.total_amount || 0);
       const totalText = t.total_amount_text || thaiBahtText(total);
-      const approverName = t.approver_name || getSetting('approver').value || 'นายพีรยุทธ บุญปาล';
-      const approverTitle = t.approver_pos || getSetting('approver').extra || 'สาธารณสุขอำเภอท่าสองยาง';
-      const headName = t.checker_name || getSetting('head_officer').value || 'นายธวัชชัย สำเริญรัมย์';
-      const headPos = t.checker_pos || 'หัวหน้าเจ้าหน้าที่';
-      const payerName = t.payer_name || getSetting('finance_officer').value || 'นางทรงพร จุนมุสิ';
-      const payerPos = t.payer_pos || getSetting('finance_officer').extra || 'นักวิชาการเงินและบัญชี';
+      const approverName = t.approver_name !== undefined ? t.approver_name : (getSetting('approver').value || 'นายพีรยุทธ บุญปาล');
+      const approverTitle = t.approver_pos !== undefined ? t.approver_pos : (getSetting('approver').extra || 'สาธารณสุขอำเภอท่าสองยาง');
+      const headName = t.checker_name !== undefined ? t.checker_name : (getSetting('head_officer').value || 'นายธวัชชัย สำเริญรัมย์');
+      const headPos = t.checker_pos !== undefined ? t.checker_pos : 'หัวหน้าเจ้าหน้าที่';
+      const payerName = t.payer_name !== undefined ? t.payer_name : (getSetting('finance_officer').value || 'นางทรงพร จุนมุสิ');
+      const payerPos = t.payer_pos !== undefined ? t.payer_pos : (getSetting('finance_officer').extra || 'นักวิชาการเงินและบัญชี');
 
       let travelers = [];
       try {
@@ -7025,6 +7074,14 @@ ${sigBlockThreeHtml(p, 'เห็นชอบ/อนุมัติ', formatAppr
           const fld = inp.getAttribute('data-tr-field');
           if (currentTravelers[idx]) {
             currentTravelers[idx][fld] = (fld === 'name' || fld === 'pos' || fld === 'note') ? inp.value : Number(inp.value || 0);
+            if (fld === 'name') {
+              const match = getStaffDirectory().find(st => String(st.name || '').trim() === String(inp.value || '').trim());
+              if (match && match.pos) {
+                currentTravelers[idx].pos = match.pos;
+                const posInp = trBody.querySelector('input[data-tr-idx="' + idx + '"][data-tr-field="pos"]');
+                if (posInp) posInp.value = match.pos;
+              }
+            }
             checkTravelTableMismatch();
           }
         });
